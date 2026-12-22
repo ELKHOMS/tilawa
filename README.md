@@ -7,3 +7,5 @@
 - نص المصحف: alquran.cloud
 
 موقع ثابت (HTML وCSS وJavaScript) بدون أي build، يشتغل على GitHub Pages أو أي استضافة ثابتة.
+
+الموقع أونلاين (تجربة): https://elkhoms.github.io/tilawa/
