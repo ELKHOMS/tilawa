@@ -1,6 +1,6 @@
 /* تلاوة: موقع الاستماع للقرآن الكريم */
 {
-const API="https://mp3quran.net/api/v3";
+const API="https://www.mp3quran.net/api/v3";
 const TEXT_API="https://api.alquran.cloud/v1";
 const AYAH_CDN="https://everyayah.com/data";
 const $=id=>document.getElementById(id);
@@ -306,7 +306,7 @@ views.surah=async n=>{
   $("sp").onclick=()=>{const [r,m]=opts[$("sr").value];playQueue([itemFor(r,m,n)])};
   $("sd").onclick=()=>{const it=itemFor(...opts[$("sr").value]);download(it.url,it.file)};
 };
-const stripBasmala=t=>{const w=t.split(" ");return w.length>4&&w[0].startsWith("بِسْمِ")?w.slice(4).join(" "):t};
+const stripBasmala=t=>{const w=t.split(" ");return w.length>4&&w[0].replace(/[\u064B-\u065F\u0670]/g,"")==="بسم"?w.slice(4).join(" "):t};
 
 views.ruqyah=async()=>{
   const rd=store.get("ayahReader",AYAH_READERS[0].id);
