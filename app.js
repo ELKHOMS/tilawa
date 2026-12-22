@@ -50,12 +50,21 @@ async function loadReciters(){
   reciters=(d.reciters||[]).filter(r=>r.moshaf?.length).map(r=>({
     id:r.id,name:r.name.trim(),letter:r.letter,
     moshaf:r.moshaf.map(m=>({id:m.id,name:m.name,server:m.server,total:m.surah_total,list:String(m.surah_list).split(",").map(Number).filter(Boolean)}))
-  })).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  }));
+  // قرّاء إضافيون بالمصحف كامل من quranicaudio.com
+  for(const [id,name,path,mname] of (typeof EXTRA_RECITERS!=="undefined"?EXTRA_RECITERS:[])){
+    const ms={id,name:mname,server:"https://download.quranicaudio.com/quran/"+path,total:114,list:Array.from({length:114},(_,i)=>i+1)};
+    const same=reciters.find(r=>norm(r.name)===norm(name));
+    if(same){if(!same.moshaf.some(m=>m.list.length>=114))same.moshaf.unshift(ms)}
+    else reciters.push({id,name,letter:name.replace(/^(تراويح\s+)/,"")[0],moshaf:[ms]});
+  }
+  reciters.sort((a,b)=>a.name.localeCompare(b.name,"ar"));
   return reciters;
 }
 const findReciter=id=>reciters.find(r=>r.id==id);
 const surahURL=(m,n)=>m.server.replace(/\/?$/,"/")+pad(n)+".mp3";
 const totalSurahs=r=>Math.max(...r.moshaf.map(m=>m.total||m.list.length));
+const isComplete=r=>r.moshaf.some(m=>m.list.length>=114);
 const riwaya=m=>String(m.name).split(" - ")[0].replace(/^(برواية|رواية)\s+/,"").trim();
 
 /* ---------- المفضلة والمتابعة ---------- */
@@ -208,12 +217,13 @@ views.home=async()=>{
   }catch{$("feat").innerHTML=errBox()}
 };
 const errBox=()=>`<div class="note">تعذّر الاتصال بخادم التلاوات. تأكد من الإنترنت ثم <a href="javascript:location.reload()">أعد المحاولة</a>.</div>`;
-const reciterCard=r=>`<a class="rc" href="#reciter-${r.id}">${avatar(r.name)}<div><b>${esc(r.name)}</b><small>${ar(totalSurahs(r))} سورة${r.moshaf.length>1?" · "+ar(r.moshaf.length)+" مصاحف":""}</small></div></a>`;
+const reciterCard=r=>`<a class="rc" href="#reciter-${r.id}">${avatar(r.name)}<div><b>${esc(r.name)}</b><small>${isComplete(r)?`<span class="full">المصحف كامل</span>`:`${ar(totalSurahs(r))} سورة`}${r.moshaf.length>1?" · "+ar(r.moshaf.length)+" مصاحف":""}</small></div></a>`;
 
 views.reciters=async()=>{
   app.innerHTML=`<h2>القرّاء</h2><p class="lead" id="rcount">جاري التحميل…</p>
   <div class="tools"><input id="rq" placeholder="اكتب اسم القارئ…" aria-label="ابحث عن قارئ" value="${esc(views.q||"")}">
   <select id="rw" aria-label="الرواية"><option value="">كل الروايات</option></select>
+  <select id="rf" aria-label="عدد السور"><option value="full">المصحف كامل فقط</option><option value="">كل القرّاء</option></select>
   <select id="rs" aria-label="الترتيب"><option value="a">ترتيب أبجدي</option><option value="n">الأكثر سورًا</option></select></div>
   <div class="letters scroll" id="lt"></div><div class="grid" id="rl"></div>`;
   views.q="";
@@ -222,16 +232,18 @@ views.reciters=async()=>{
   $("rw").innerHTML+=rws.map(x=>`<option>${esc(x)}</option>`).join("");
   const letters=[...new Set(reciters.map(r=>r.letter).filter(Boolean))];
   let L="";
+  $("rf").value=store.get("fullOnly",true)?"full":"";
   $("lt").innerHTML=`<button class="on" data-l="">الكل</button>`+letters.map(l=>`<button data-l="${esc(l)}">${esc(l)}</button>`).join("");
   const draw=()=>{
-    const q=norm($("rq").value),w=$("rw").value;
-    let list=reciters.filter(r=>(!q||norm(r.name).includes(q))&&(!L||r.letter===L)&&(!w||r.moshaf.some(m=>riwaya(m)===w)));
+    const q=norm($("rq").value),w=$("rw").value,full=$("rf").value==="full";
+    store.set("fullOnly",full);
+    let list=reciters.filter(r=>(!q||norm(r.name).includes(q))&&(!L||r.letter===L)&&(!w||r.moshaf.some(m=>riwaya(m)===w&&(!full||m.list.length>=114)))&&(!full||isComplete(r)));
     if($("rs").value==="n")list=[...list].sort((a,b)=>totalSurahs(b)-totalSurahs(a));
-    $("rcount").textContent=`${ar(list.length)} قارئ`;
+    $("rcount").textContent=full?`${ar(list.length)} قارئ عندهم المصحف كامل (من ${ar(reciters.length)} قارئ)`:`${ar(list.length)} قارئ، منهم ${ar(list.filter(isComplete).length)} بالمصحف كامل`;
     $("rl").innerHTML=list.map(reciterCard).join("")||`<p class="empty">لا يوجد قارئ بهذا الاسم.</p>`;
   };
   $("lt").onclick=e=>{const b=e.target.closest("button");if(!b)return;L=b.dataset.l;$("lt").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));draw()};
-  ["rq","rw","rs"].forEach(i=>$(i).addEventListener("input",draw));
+  ["rq","rw","rf","rs"].forEach(i=>$(i).addEventListener("input",draw));
   draw();
 };
 

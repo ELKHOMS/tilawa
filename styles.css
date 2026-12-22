@@ -157,3 +157,4 @@ h2{font:700 clamp(26px,3vw,34px)/1.2 Amiri,serif;margin:44px 0 6px}
   .srow .nm b{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.rc small .full{color:var(--gold2);font-weight:600}
