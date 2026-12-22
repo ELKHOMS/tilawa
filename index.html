@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تلاوة | القرآن الكريم بأصوات كل القرّاء</title>
+<meta name="description" content="استمع للقرآن الكريم كاملًا بصوت أكثر من مئتي قارئ، مع نص المصحف والرقية الشرعية وأذكار الصباح والمساء والإذاعات المباشرة.">
+<meta name="theme-color" content="#0d2a24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home" aria-label="الرئيسية">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 6.4 7.6-1.9-1.9 7.6L37 20l-6.4 4.6 1.9 7.6-7.6-1.9L20 37l-4.6-6.4-7.6 1.9 1.9-7.6L3 20l6.4-4.6-1.9-7.6 7.6 1.9z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="currentColor"/></svg>
+    <span>تلاوة</span>
+  </a>
+  <nav class="nav scroll" id="nav">
+    <a href="#home" data-v="home">الرئيسية</a>
+    <a href="#reciters" data-v="reciters">القرّاء</a>
+    <a href="#surahs" data-v="surahs">السور</a>
+    <a href="#ruqyah" data-v="ruqyah">الرقية الشرعية</a>
+    <a href="#adhkar" data-v="adhkar">الأذكار</a>
+    <a href="#hadith" data-v="hadith">أحاديث</a>
+    <a href="#radio" data-v="radio">الإذاعات</a>
+    <a href="#favorites" data-v="favorites">المفضلة</a>
+  </nav>
+</header>
+
+<main id="app" tabindex="-1"><p class="loading">جاري التحميل…</p></main>
+
+<footer class="foot">
+  <p>الصوتيات من <a href="https://mp3quran.net" rel="noopener" target="_blank">mp3quran.net</a> و<a href="https://everyayah.com" rel="noopener" target="_blank">everyayah.com</a>، ونص المصحف من <a href="https://alquran.cloud" rel="noopener" target="_blank">alquran.cloud</a>.</p>
+  <p>صدقة جارية، اللهم تقبّل.</p>
+</footer>
+
+<div class="player" id="player" hidden>
+  <div class="p-info">
+    <div class="p-title" id="pTitle"></div>
+    <div class="p-sub" id="pSub"></div>
+  </div>
+  <div class="p-ctrl">
+    <button id="pPrev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M16 5v14l-9-7zM18 5h2v14h-2z"/></svg></button>
+    <button id="pPlay" class="big" aria-label="تشغيل"><svg viewBox="0 0 24 24" id="pIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <button id="pNext" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M8 5v14l9-7zM4 5h2v14H4z"/></svg></button>
+  </div>
+  <div class="p-seek">
+    <span id="pCur">0:00</span>
+    <input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="موضع التشغيل">
+    <span id="pDur">0:00</span>
+  </div>
+  <div class="p-extra">
+    <button id="pRepeat" title="تكرار" aria-label="تكرار">تكرار: لا</button>
+    <button id="pSpeed" title="السرعة" aria-label="السرعة">1×</button>
+    <button id="pSleep" title="مؤقت إيقاف" aria-label="مؤقت إيقاف">مؤقت</button>
+    <a id="pDown" class="btn-l" target="_blank" rel="noopener" title="تحميل" aria-label="تحميل">تحميل</a>
+    <button id="pClose" aria-label="إغلاق المشغل">✕</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="audio" preload="none"></audio>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
