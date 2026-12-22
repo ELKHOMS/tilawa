@@ -21,6 +21,7 @@ const COLORS=["#0d2a24","#5a3a1a","#1f3b57","#4a2545","#24462f","#6b2d1f","#2f3d
 const avColor=name=>{let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
 const initial=name=>{const w=String(name).replace(/^(الشيخ|القارئ)\s+/,"").trim();return w[0]||"ق"};
 const avatar=(name,cls="av")=>`<span class="${cls}" style="background:${avColor(name)}">${esc(initial(name))}</span>`;
+const ayCount=n=>`${ar(n)} ${n>=3&&n<=10?"آيات":"آية"}`;
 const surahName=n=>SURAHS[n-1]?.[0]||"";
 const ICON={
   play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
@@ -164,7 +165,7 @@ function surahRow(r,m,n){
   const key=`${r.id}-${m.id}-${n}`,[name,ayat,mk]=SURAHS[n-1];
   return `<div class="srow" data-key="${key}">
     <span class="num">${ar(n)}</span>
-    <div class="nm"><b>${esc(name)}</b><small>${mk?"مكية":"مدنية"} · ${ar(ayat)} آية</small></div>
+    <div class="nm"><b>${esc(name)}</b><small>${mk?"مكية":"مدنية"} · ${ayCount(ayat)}</small></div>
     <a class="ib" href="#surah-${n}" title="اقرأ السورة" aria-label="اقرأ سورة ${esc(name)}">${ICON.book}</a>
     <button class="ib" data-act="down" data-n="${n}" title="تحميل" aria-label="تحميل سورة ${esc(name)}">${ICON.down}</button>
     <button class="ib play" data-act="play" data-n="${n}" aria-label="تشغيل سورة ${esc(name)}">${ICON.play}</button>
@@ -266,7 +267,7 @@ views.surahs=()=>{
   <div class="slist" id="sl"></div>`;
   const draw=()=>{const q=norm($("sq").value),t=$("st").value;
     $("sl").innerHTML=SURAHS.map((s,i)=>[s,i+1]).filter(([s,n])=>(!q||norm(s[0]).includes(q)||String(n)===q)&&(t===""||String(s[2])===t))
-    .map(([[name,ay,mk],n])=>`<a class="srow" href="#surah-${n}" style="text-decoration:none"><span class="num">${ar(n)}</span><div class="nm"><b>${esc(name)}</b><small>${mk?"مكية":"مدنية"} · ${ar(ay)} آية</small></div></a>`).join("")||`<p class="empty">لا توجد سورة بهذا الاسم.</p>`};
+    .map(([[name,ay,mk],n])=>`<a class="srow" href="#surah-${n}" style="text-decoration:none"><span class="num">${ar(n)}</span><div class="nm"><b>${esc(name)}</b><small>${mk?"مكية":"مدنية"} · ${ayCount(ay)}</small></div></a>`).join("")||`<p class="empty">لا توجد سورة بهذا الاسم.</p>`};
   draw();$("sq").oninput=draw;$("st").oninput=draw;
 };
 
@@ -274,7 +275,7 @@ views.surah=async n=>{
   n=Math.min(114,Math.max(1,+n||1));
   const [name,ay,mk]=SURAHS[n-1];
   const pref=store.get("surahReciter",null),ayR=store.get("ayahReader",AYAH_READERS[0].id);
-  app.innerHTML=`<section class="rhead"><span class="av" style="background:#0a201b">${ar(n)}</span><div><h1>سورة ${esc(name)}</h1><p>${mk?"مكية":"مدنية"} · ${ar(ay)} آية</p></div>
+  app.innerHTML=`<section class="rhead"><span class="av" style="background:#0a201b">${ar(n)}</span><div><h1>سورة ${esc(name)}</h1><p>${mk?"مكية":"مدنية"} · ${ayCount(ay)}</p></div>
    <div class="acts">${n>1?`<a class="btn" href="#surah-${n-1}">→ ${esc(surahName(n-1))}</a>`:""}${n<114?`<a class="btn" href="#surah-${n+1}">${esc(surahName(n+1))} ←</a>`:""}</div></section>
    <div class="picker"><label for="sr">استمع بصوت:</label><select id="sr"><option>جاري تحميل القرّاء…</option></select>
    <button class="btn gold" id="sp">${ICON.play.replace("<svg",'<svg width="18" height="18" fill="currentColor"')} تشغيل السورة</button>
@@ -287,8 +288,9 @@ views.surah=async n=>{
   // النص
   getJSON(`${TEXT_API}/surah/${n}/quran-uthmani`,"text:"+n,24*365).then(d=>{
     const ayahs=d.data.ayahs;
-    $("mt").innerHTML=ayahs.map(a=>{let t=a.text;if(n!==1&&a.numberInSurah===1)t=stripBasmala(t);return `<span class="ay" data-a="${a.numberInSurah}">${esc(t)}</span><span class="end">${ar(a.numberInSurah)}</span> `}).join("");
-    $("mt").onclick=e=>{const s=e.target.closest(".ay");if(!s)return;const a=+s.dataset.a;
+    $("mt").innerHTML=ayahs.map(a=>{let t=a.text;if(n!==1&&a.numberInSurah===1)t=stripBasmala(t);return `<span class="ay" data-a="${a.numberInSurah}" role="button" tabindex="0">${esc(t)}</span><span class="end" data-a="${a.numberInSurah}">${ar(a.numberInSurah)}</span> `}).join("");
+    $("mt").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest(".ay")){e.preventDefault();e.target.click()}};
+    $("mt").onclick=e=>{const hit=e.target.closest("[data-a]");if(!hit)return;const a=+hit.dataset.a,s=$("mt").querySelector(`.ay[data-a="${a}"]`);
       $("mt").querySelectorAll(".ay").forEach(x=>x.classList.toggle("cur",x===s));
       const rd=AYAH_READERS.find(x=>x.id===$("ar").value)||AYAH_READERS[0];
       const list=ayahs.slice(a-1).map(x=>({key:`ayah-${n}-${x.numberInSurah}`,url:`${AYAH_CDN}/${rd.id}/${pad(n)}${pad(x.numberInSurah)}.mp3`,title:`${name} · آية ${ar(x.numberInSurah)}`,sub:rd.name,noResume:true,ayah:x.numberInSurah}));

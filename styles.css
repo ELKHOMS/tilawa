@@ -101,6 +101,8 @@ h2{font:700 clamp(26px,3vw,34px)/1.2 Amiri,serif;margin:44px 0 6px}
 .basmala{text-align:center;font:400 30px/2 "Amiri Quran",Amiri,serif;color:var(--gold2);margin-bottom:10px}
 .mushaf{font:400 clamp(24px,2.6vw,30px)/2.3 "Amiri Quran",Amiri,serif;text-align:justify}
 .mushaf .ay{cursor:pointer;border-radius:8px}
+.mushaf .end{cursor:pointer}
+.mushaf .ay:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mushaf .ay:hover{background:var(--panel2)}
 .mushaf .ay.cur{background:#c39a3c33}
 .end{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;margin:0 4px;font:600 15px/1 "IBM Plex Sans Arabic",sans-serif;color:var(--gold2);border:1.5px solid var(--gold);border-radius:50%;vertical-align:middle}
