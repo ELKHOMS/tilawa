@@ -192,7 +192,7 @@ views.home=async()=>{
     <div>
       <h1>القرآن الكريم كاملًا بصوت من تحب من القرّاء</h1>
       <p>اختر الشيخ، واستمع لأي سورة من المئة والأربع عشرة سورة، واقرأ معها نص المصحف، وحمّلها لتسمعها في أي وقت.</p>
-      <form class="search" id="hs" role="search"><input id="hq" placeholder="ابحث عن قارئ…" aria-label="ابحث عن قارئ"><button>بحث</button></form>
+      <form class="search" id="hs" role="search"><input id="hq" placeholder="ابحث عن قارئ أو سورة…" aria-label="ابحث عن قارئ أو سورة"><button>بحث</button></form>
       <div class="stats"><div><b id="stR">…</b><span>قارئ</span></div><div><b>${ar(114)}</b><span>سورة</span></div><div><b>${ar(6236)}</b><span>آية</span></div></div>
     </div>
     <div class="verse">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾<small>سورة المزمل، الآية ٤</small></div>
@@ -207,7 +207,7 @@ views.home=async()=>{
   <div class="grid">
     ${[["ruqyah","الرقية الشرعية","آيات الرقية بصوت القارئ مع النص"],["adhkar","أذكار الصباح والمساء","مع عدّاد لكل ذكر"],["radio","الإذاعات المباشرة","بث مباشر على مدار اليوم"],["surahs","فهرس السور","اقرأ واستمع سورة سورة"]].map(([h,t,s])=>`<a class="rc" href="#${h}">${avatar(t)}<div><b>${t}</b><small>${s}</small></div></a>`).join("")}
   </div>`;
-  $("hs").onsubmit=e=>{e.preventDefault();location.hash="reciters";views.q=$("hq").value};
+  $("hs").onsubmit=e=>{e.preventDefault();store.set("q",$("hq").value.trim());location.hash="search"};
   if(last)$("resume").onclick=()=>playQueue(last.q||[last.item],last.qi||0,last.t);
   try{
     await loadReciters();
@@ -219,6 +219,36 @@ views.home=async()=>{
 const errBox=()=>`<div class="note">تعذّر الاتصال بخادم التلاوات. تأكد من الإنترنت ثم <a href="javascript:location.reload()">أعد المحاولة</a>.</div>`;
 const reciterCard=r=>`<a class="rc" href="#reciter-${r.id}">${avatar(r.name)}<div><b>${esc(r.name)}</b><small>${isComplete(r)?`<span class="full">المصحف كامل</span>`:`${ar(totalSurahs(r))} سورة`}${r.moshaf.length>1?" · "+ar(r.moshaf.length)+" مصاحف":""}</small></div></a>`;
 
+/* ---------- البحث: سور وقرّاء ---------- */
+const toLatinDigits=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const searchSurahs=q=>{
+  q=norm(toLatinDigits(q)).replace(/^سوره\s*/,"").trim();if(!q)return[];
+  const bare=x=>x.replace(/^ال/,"");
+  if(/^\d+$/.test(q)){const n=+q;return n>=1&&n<=114?[n]:[]}
+  return SURAHS.map((s,i)=>[norm(s[0]),i+1]).filter(([nm])=>nm.includes(q)||bare(nm).includes(bare(q)))
+    .sort((a,b)=>(bare(a[0]).startsWith(bare(q))?0:1)-(bare(b[0]).startsWith(bare(q))?0:1)||a[1]-b[1]).map(x=>x[1]);
+};
+const surahResult=n=>{const [name,ay,mk]=SURAHS[n-1];return `<a class="srow" href="#surah-${n}" style="text-decoration:none"><span class="num">${ar(n)}</span><div class="nm"><b>سورة ${esc(name)}</b><small>${mk?"مكية":"مدنية"} · ${ayCount(ay)}</small></div></a>`};
+views.search=async()=>{
+  const q0=store.get("q","");
+  app.innerHTML=`<h2>البحث</h2>
+  <div class="tools"><input id="sq2" placeholder="اكتب اسم قارئ أو سورة…" aria-label="ابحث عن قارئ أو سورة" value="${esc(q0)}"></div>
+  <p class="lead" id="sres">جاري البحث…</p><div id="sout"></div>`;
+  document.title="البحث | تلاوة";
+  const draw=()=>{
+    const raw=$("sq2").value.trim();store.set("q",raw);
+    if(!raw){$("sres").textContent="اكتب اسم قارئ أو سورة أو رقم سورة.";$("sout").innerHTML="";return}
+    const ss=searchSurahs(raw);
+    const qq=norm(raw).replace(/^(الشيخ|القارئ)\s+/,"");
+    const rs=reciters.filter(r=>norm(r.name).includes(qq));
+    $("sres").textContent=ss.length||rs.length?`${ar(ss.length)} سورة و${ar(rs.length)} قارئ`:"مفيش نتايج، جرّب تكتب الاسم بطريقة تانية.";
+    $("sout").innerHTML=(ss.length?`<h2 style="font-size:24px;margin-top:10px">السور</h2><div class="slist">${ss.map(surahResult).join("")}</div>`:"")
+      +(rs.length?`<h2 style="font-size:24px">القرّاء</h2><div class="grid">${rs.map(reciterCard).join("")}</div>`:"");
+  };
+  $("sq2").oninput=draw;
+  try{await loadReciters()}catch{}
+  draw();$("sq2").focus();
+};
 views.reciters=async()=>{
   app.innerHTML=`<h2>القرّاء</h2><p class="lead" id="rcount">جاري التحميل…</p>
   <div class="tools"><input id="rq" placeholder="اكتب اسم القارئ…" aria-label="ابحث عن قارئ" value="${esc(views.q||"")}">
