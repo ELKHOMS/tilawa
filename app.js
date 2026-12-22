@@ -192,7 +192,7 @@ views.home=async()=>{
     <div>
       <h1>القرآن الكريم كاملًا بصوت من تحب من القرّاء</h1>
       <p>اختر الشيخ، واستمع لأي سورة من المئة والأربع عشرة سورة، واقرأ معها نص المصحف، وحمّلها لتسمعها في أي وقت.</p>
-      <form class="search" id="hs" role="search"><input id="hq" placeholder="ابحث عن قارئ أو سورة…" aria-label="بحث"><button>بحث</button></form>
+      <form class="search" id="hs" role="search"><input id="hq" placeholder="ابحث عن قارئ…" aria-label="ابحث عن قارئ"><button>بحث</button></form>
       <div class="stats"><div><b id="stR">…</b><span>قارئ</span></div><div><b>${ar(114)}</b><span>سورة</span></div><div><b>${ar(6236)}</b><span>آية</span></div></div>
     </div>
     <div class="verse">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾<small>سورة المزمل، الآية ٤</small></div>
